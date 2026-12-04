@@ -1,0 +1,12 @@
+# Environment & local secrets (never commit API keys)
+.env
+.env.*
+
+# Node & OS artifacts
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Original starter archive
+files.zip
+files/

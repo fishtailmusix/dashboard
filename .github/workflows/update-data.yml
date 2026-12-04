@@ -1,0 +1,41 @@
+name: Update YouTube data
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # Daily at 06:00 UTC
+  workflow_dispatch:       # Allows manual run from the GitHub Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-youtube-data
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch channel & video analytics
+        run: node scripts/fetch-youtube.mjs
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CHANNEL_ID: UCHgmAx1l-I4peldi20Kzidg
+
+      - name: Commit updated data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update YouTube analytics data"
+            git push
+          fi
